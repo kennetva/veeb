@@ -1,0 +1,31 @@
+{
+  "name": "veeb",
+  "version": "1.0.0",
+  "description": "Veebiprogrammeerimise kurusel loodud veeb",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://kennetv@github.com/kennetv/veeb.git"
+  },
+  "keywords": [
+    "Tallinna",
+    "Ülikool",
+    "DTI",
+    "veebiprogrammeerimine",
+    "Node.js",
+    "Express.js"
+  ],
+  "author": "Kennet Vaarma",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/kennetva/veeb/issues"
+  },
+  "homepage": "https://github.com/kennetva/veeb#readme",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  }
+}
