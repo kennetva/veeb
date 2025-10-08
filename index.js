@@ -1,19 +1,28 @@
 const express = require("express");
 const fs = require("fs");
 const bodyparser = require("body-parser");
+//lisan andmbebaasiga suhtlemise mooduli
+const mysql = require("mysql2");
 const dateEt = require("./src/dateTimeET");
+//lisan andmebaasi juurdepääsu info
+const dbinfo = require("../../../vp_config");
 const textRef = "public/txt/vanasonad.txt";
 //loome rakenduse, mis käivitab express raamistiku
 const app = express();
 //määran lehtede renderdaja (view engine)
 app.set("view engine", "ejs");
-//muudame public kataloogi veebiserverile kättesaadavaks
 app.use(express.static("public"));
-//asun päringut parsima. Parameeter lõpus on false, kui ainyult tekst ja true, kui muud infot ka
 app.use(bodyparser.urlencoded({extended: false}));
 
+//loome andmebaasi ühenduse
+const conn = mysql.createConnection({
+    host: dbinfo.configData.host,
+    user: dbinfo.configData.user,
+    password: dbinfo.configData.passWord,
+    database: dbinfo.configData.dataBase
+});
+
 app.get("/", (req, res)=>{
-	//res.send("Express.js rakendus läkski käima!");
 	res.render("index");
 });
 
@@ -66,6 +75,77 @@ app.get("/visitlog", (req, res)=>{
         }
         res.render("genericlist", { h2: "Külastuste logi", listData });
     });
+});
+
+app.get("/eestifilm", (req, res)=>{
+	res.render("eestifilm");
+});
+
+app.get("/eestifilm/filmiinimesed", (req, res)=>{
+	const sqlReq = "SELECT * FROM person";
+    conn.execute(sqlReq, (err, sqlRes)=>{
+        if(err){
+            console.log(err);
+            res.render("filmiinimesed", {personList: []});
+        }
+        else {
+            console.log(sqlRes);
+            res.render("filmiinimesed", {personList: sqlRes});
+        }
+    });
+});
+
+app.get("/eestifilm/filmiinimesed_add", (req, res)=>{
+	res.render("filmiinimesed_add", {notice: "Ootan kuni midagi kirjutad!"});
+});
+
+app.post("/eestifilm/filmiinimesed_add", (req, res)=>{
+	console.log(req.body);
+	//kontrollime, kas andmed on ikka olemas
+	if(!req.body.firstNameInput || !req.body.lastNameInput || !req.body.bornInput || req.body.bornInput > new Date()){
+		res.render("filmiinimesed_add", {notice: "Andmed on vigased!"});
+	}
+	else {
+		let deceasedDate = null;
+		if(req.body.deceasedInput != ""){
+			deceasedDate = req.body.deceasedInput;
+		}
+		let sqlReq = "INSERT INTO person (first_name, last_name, born, deceased) VALUES (?,?,?,?)";
+		conn.execute(sqlReq, [req.body.firstNameInput, req.body.lastNameInput, req.body.bornInput, deceasedDate], (err, sqlRes)=>{
+			if(err){
+				console.log(err);
+				res.render("filmiinimesed_add", {notice: "Tekkis tehniline viga: " + err});
+			}
+			else {
+				res.render("filmiinimesed_add", {notice: "Andmed edukalt salvestatud!"});
+			}
+		});
+	}
+	//res.render("filmiinimesed_add");
+});
+
+app.get("/eestifilm/filmipositsioonid_add", (req, res)=>{
+	res.render("filmipositsioonid_add", {notice: "Ootan kuni midagi kirjutad!"});
+});
+
+app.post("/eestifilm/filmipositsioonid_add", (req, res)=>{
+	console.log(req.body);
+	//kontrollime, kas andmed on ikka olemas
+	if(!req.body.positsioonInput || !req.body.descriptionInput){
+		res.render("filmipositsioonid_add", {notice: "Andmed on vigased!"});
+	}
+	else {
+		let sqlReq = "INSERT INTO `position` (`position_name`, `description`) VALUES (?, ?)";
+		conn.execute(sqlReq, [req.body.positsioonInput, req.body.descriptionInput], (err, sqlRes)=>{
+			if(err){
+				console.log(err);
+				res.render("filmipositsioonid_add", {notice: "Tekkis tehniline viga: " + err});
+			}
+			else {
+				res.render("filmipositsioonid_add", {notice: "Andmed edukalt salvestatud!"});
+			}
+		});
+	}
 });
 
 app.listen(5328);

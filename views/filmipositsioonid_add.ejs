@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <title>Kennet Vaarma, veebiprogrammeerimine</title>
+</head>
+<body>
+  <img src="/images/vp_banner_2025_AA.jpg" alt="Kursuse bänner">
+  <h1>Kennet Vaarma, veebiprogrammeerimine</h1>
+  <p>See leht on loodud <a href="https://www.tlu.ee">Tallinna Ülikoolis</a> veebiprogrammeerimise kurusel ja ei oma mõistlikku sisu.</p>
+  <hr>
+  <ul>
+	<li><a href="/">Avalehele</a></li>
+	<li><a href="/eestifilm">Eesti filmi avaleht</a></li>
+  </ul>
+  <h2>Eesti filmiga seotud inimeste lisamine</h2>
+  <form method = "POST">
+      <label for="positsioonInput">Positsioon</label>
+      <br>
+    <input id="positsioonInput" type="text" name="positsioonInput" placeholder="positsioon" required>
+    <br>
+    <br>
+ <label for="descriptionInput">Kirjeldus positsioonist</label>
+ <br>
+  <textarea id="descriptionInput" name="descriptionInput" placeholder="Sisesta siia kirjeldus..." rows="5" cols="40" required></textarea>
+  <br>
+  <input id="positsioonSubmit" name="positsioonSubmit" type="submit" value="Salvesta">
+  <p><%= notice %></p>
+</body>
+</html>
